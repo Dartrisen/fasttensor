@@ -1,20 +1,28 @@
-// Tensor.h
 #pragma once
-#include <vector>
+#include <cstddef>
 #include <string>
-#include <stdexcept>
 
-class Tensor {
+class Tensor
+{
 public:
-    std::vector<float> data;
     size_t size;
 
-    Tensor(size_t size);
+    explicit Tensor(size_t size);
+    ~Tensor();
+
+    Tensor(const Tensor&)            = delete;
+    Tensor& operator=(const Tensor&) = delete;
+    Tensor(Tensor&& other) noexcept;
+    Tensor& operator=(Tensor&& other) noexcept;
+
+    float*       data() noexcept;
+    const float* data() const noexcept;
 
     void fill(float value);
     void add(const Tensor& other);
     void multiply(const Tensor& other);
 
 private:
-    void performOperation(const std::string& functionName, const Tensor& other);
+    void* buffer_ = nullptr;
+    void  performOperation(const std::string& functionName, const Tensor& other);
 };

@@ -1,18 +1,24 @@
 #pragma once
-#include <Metal/Metal.h>
-#include <vector>
+#include <cstddef>
 #include <string>
 
-class MetalExecutor {
+class MetalExecutor
+{
 public:
-    MetalExecutor();
-    ~MetalExecutor();
-    void execute(const std::string& functionName, const std::vector<float>& inputA, const std::vector<float>& inputB, size_t size);
+    static MetalExecutor& instance();
+
+    void*  allocateBuffer(size_t numFloats);
+    void   freeBuffer(void* handle) noexcept;
+    float* bufferContents(void* handle) noexcept;
+
+    void executeInPlace(const std::string& functionName, void* handleA, void* handleB, size_t size);
+
+    MetalExecutor(const MetalExecutor&)            = delete;
+    MetalExecutor& operator=(const MetalExecutor&) = delete;
 
 private:
-    id<MTLDevice> device;
-    id<MTLCommandQueue> queue;
-    id<MTLLibrary> library;
-
-    void loadLibrary();
+    MetalExecutor();
+    ~MetalExecutor();
+    struct Impl;
+    Impl* impl_;
 };
